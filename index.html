@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tentoran Anatomi · HMI FK USU</title>
-<link rel="icon" href="hmi.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="favicon-180.png">
+<meta name="theme-color" content="#00a651">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f8f5,#0f1310);--card:light-dark(#fff,#18201a);--ink:light-dark(#121512,#eef3ee);--mute:light-dark(#5b665d,#a6b3a8);--g:#00a651;--g2:light-dark(#e3f5ea,#163b25);--k:#161616;--line:light-dark(#dde5de,#2a352c);--red:#e11d48;--amb:#c98a00}
@@ -128,7 +132,7 @@ function qcard(q,i){
   <img class="qimg" loading="lazy" src="img/${c.id}.jpg" alt="Gambar soal ${i+1}">
   <p><b>Sebutkan nama struktur yang ditunjuk panah merah.</b><br><span class="src">Tulis nama Latin; sertakan sisi (dextra/sinistra) bila strukturnya berpasangan.</span></p>
   <div class="row"><input type="text" class="isi" data-q="${i}" placeholder="Jawaban…" style="flex:1;min-width:220px;font:16px Inter;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px"><button class="b cek" data-q="${i}">Cek</button></div>
-  <div class="ans" hidden><div class="exp"><p class="verdict"></p><p><b>Jawaban: ${esc(full(c))}</b>${c.u?' <span class="pill">sisi kurang pasti</span>':''} <span class="src">(${esc(c.i)}${c.ne?' · Netter: '+esc(c.ne):''})</span></p>
+  <div class="ans" hidden><div class="exp"><p class="verdict"></p><p><b>Jawaban: ${esc(full(c))}</b>${c.u?' <span class="pill">sisi kurang pasti</span>':''} <span class="src">(${esc(c.i)})</span></p>
   <p>✅ ${esc(c.f)}</p>
   <p class="kl"><b>Korelasi klinis:</b> ${esc(c.k)}</p><p class="src">Sumber: ${esc(c.s)} · kunci sesuai label modul</p>
   <div class="row self" hidden><span class="src">Nilai sendiri:</span><button class="b o ok1">✅ Benar</button><button class="b o no1">✖️ Salah</button></div></div></div></div>`;
