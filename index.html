@@ -81,7 +81,7 @@ footer{font-size:13px;color:var(--mute);text-align:center;padding:20px}
   <img src="hmi.png" alt="Logo HMI">
   <div>
     <h1>Tentoran Anatomi</h1>
-    <p class="org"><b>HMI Komisariat Fakultas Kedokteran USU</b> · <i>Yakin Usaha Sampai</i></p>
+    <p class="org"><b>HMI Komisariat FK USU</b> · <i>Yakin Usaha Sampai</i></p>
     <p>Flashcard bergambar, ringkasan, tes diri, dan simulasi dari Modul Praktikum Anatomi Pr1–Pr16.</p>
   </div>
 </header>
@@ -103,7 +103,7 @@ const TURTLE=[
  'Dulu cangkangku lunak. Tiap ulangan kecil membuatnya keras. Begitu juga hafalan anatomimu.',
  'Jangan iri pada kelinci yang hafal semalam. Besok pagi ia lupa, kamu masih ingat.',
  'Kalau panah merah membingungkanmu, tarik napas. Lihat dulu tulang atau organ apa, baru namanya.',
- 'Dua puluh menit menyelam, lima menit muncul ke permukaan. Begitulah kura-kura bertahan di laut.',
+ 'Menyelam pelan-pelan, muncul sebentar untuk bernapas. Begitulah kura-kura bertahan di laut.',
  'Salah di flashcard itu murah. Salah di ruang ujian itu mahal. Bayarlah yang murah sekarang.',
  'Aku tidak pernah menghitung jarak pantai. Aku menghitung langkah. Hitung kartu yang sudah hafal.',
  'Malam ini cukup satu modul. Besok satu lagi. Kura-kura tidak menumpuk pasir dalam sehari.',
@@ -155,7 +155,7 @@ function zoom(root){root.querySelectorAll('.figs img').forEach(im=>im.onclick=()
 function home(){
   const ex=ls.get('exam',''),kn=known();
   app.innerHTML=`<div class="card"><h2>Mulai di sini</h2>
-  <p>Satu modul praktikum = satu sesi <b>20 menit fokus + 5 menit jeda</b>: ringkasan bergambar, tes diri, flashcard, lalu post-test 20 soal acak. Isi tanggal ujian agar jadwal tersusun otomatis.</p>
+  <p>Satu modul praktikum = satu sesi: ringkasan bergambar, tes diri, flashcard, lalu post-test 20 soal isian acak. Isi tanggal ujian agar jadwal tersusun otomatis.</p>
   <div class="row"><label for="ex"><b>Tanggal ujian</b></label><input type="date" id="ex" value="${esc(ex)}"></div>
   <div id="plan"></div>
   <p class="src">Progres flashcard: <b>${kn.size}</b> dari ${D.cards.length} struktur sudah hafal.</p><div class="pbar"><i style="width:${kn.size/D.cards.length*100}%"></i></div>
@@ -171,29 +171,20 @@ function plan(ex){
   const blocks=D.sessions.flatMap(s=>[[s,'Ringkasan + tes diri + flashcard'],[s,'Post-test 20 soal']]);
   const studyDays=Math.max(1,days-1);const per=Math.ceil(blocks.length/studyDays);let rows='',i=0;
   for(let d=0;d<studyDays&&i<blocks.length;d++){const dt=new Date(today);dt.setDate(dt.getDate()+d);const bl=blocks.slice(i,i+per);i+=per;
-    rows+=`<tr><td style="white-space:nowrap">${dt.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</td><td>${bl.map((b,k)=>`${k+1}. <a href="#s-${b[0].id}">${b[0].code} ${esc(b[0].t)}</a> — ${b[1]}`).join('<br>')}<br><span class="src">${bl.length} sesi × (20 + 5 menit) ≈ ${bl.length*25} menit</span></td></tr>`}
+    rows+=`<tr><td style="white-space:nowrap">${dt.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</td><td>${bl.map((b,k)=>`${k+1}. <a href="#s-${b[0].id}">${b[0].code} ${esc(b[0].t)}</a> — ${b[1]}`).join('<br>')}<br><span class="src">${bl.length} sesi hari ini</span></td></tr>`}
   rows+=`<tr><td>${E.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</td><td><b>Hari H.</b> Malam sebelumnya: <a href="#sim">Simulasi 50 soal</a> sekali, ulang kartu yang belum hafal, lalu tidur cukup.</td></tr>`;
   el.innerHTML=`<p><b>${days} hari lagi.</b> ${blocks.length} sesi dibagi ±${per} sesi/hari.</p><div style="overflow-x:auto"><table>${rows}</table></div>`;
-}
-function tim(){
-  let left=ls.get('tl',1200),ph=ls.get('tp','Fokus'),run=false;
-  const view=()=>{const m=String(Math.floor(left/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');document.getElementById('clk').textContent=m+':'+s;document.getElementById('ph').textContent=ph==='Fokus'?'Fokus 20 menit':'Jeda 5 menit — berdiri, minum, lihat jauh';document.getElementById('pb').style.width=(100-left/(ph==='Fokus'?1200:300)*100)+'%'};
-  const tick=()=>{if(--left<=0){ph=ph==='Fokus'?'Jeda':'Fokus';left=ph==='Fokus'?1200:300;beep()}ls.set('tl',left);ls.set('tp',ph);view()};
-  document.getElementById('tg').onclick=e=>{run=!run;e.target.textContent=run?'Jeda':'Mulai';clearInterval(timer);if(run)timer=setInterval(tick,1000)};
-  document.getElementById('rs').onclick=()=>{left=1200;ph='Fokus';ls.set('tl',left);ls.set('tp',ph);view()};
-  document.getElementById('sk').onclick=()=>{left=1;tick()};view();
 }
 function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=660;o.start();o.stop(a.currentTime+.35)}catch(e){}}
 function sess(s){
   const pool=D.cards.filter(c=>c.m===s.id);
   app.innerHTML=`<p><a href="#">← Semua sesi</a></p><h2>${s.code} · ${esc(s.t)}</h2><p class="src">${esc(s.full)} · ${pool.length} struktur</p>
-  <div class="timer"><div><div class="clock" id="clk">20:00</div></div><div><div class="phase" id="ph"></div><div class="bar"><i id="pb"></i></div><div class="row"><button class="b" id="tg">Mulai</button><button class="b o" style="color:#fff" id="sk">Lewati fase</button><button class="b o" style="color:#fff" id="rs">Reset</button></div></div></div>
   <div class="card sum"><h3>Ringkasan bergambar</h3><ul>${s.b.map(x=>`<li>${rich(x)}</li>`).join('')}</ul>
   <div class="figs">${s.img.map(x=>`<img loading="lazy" src="${esc(x)}" alt="Halaman modul ${s.code}">`).join('')}</div><p class="src">Ketuk gambar untuk memperbesar.</p></div>
   <div class="card rec"><h3>Tes diri (active recall)</h3><p class="src">Jawab dalam kepala dulu, baru buka.</p>${s.r.map(([q,a])=>`<details><summary>${esc(q)}</summary>${esc(a)}</details>`).join('')}</div>
   <div class="card"><h3>Flashcard ${s.code}</h3><p>${pool.length} kartu bergambar dengan panah merah.</p><a class="b" href="#fc-${s.id}">🃏 Buka flashcard ${s.code}</a></div>
   <div class="card"><h3>Post-test</h3><p class="src">${Math.min(20,pool.length)} soal isian acak dari ${pool.length} struktur ${s.code}. Ketik jawaban, tekan Cek. Kalau ejaan sedikit beda tapi kamu yakin benar, pakai tombol nilai sendiri.</p><div class="row"><button class="b" id="acak">Acak ulang</button><span class="score" id="sc"></span></div><div id="pt"></div></div>${turtle()}`;
-  tim();zoom(app);
+  zoom(app);
   const go=()=>{const list=shuffle(pool).slice(0,20).map(mcq);let ok=0,n=0;const pt=document.getElementById('pt');pt.innerHTML=list.map((q,i)=>qcard(q,i)).join('');document.getElementById('sc').textContent='';
     bindQ(list,pt,(r,adj)=>{if(!adj)n++;ok+=adj?adj:(r?1:0);document.getElementById('sc').textContent=`${ok}/${n}`+(n===list.length?` · ${Math.round(ok/n*100)}%`:'')})};
   document.getElementById('acak').onclick=go;go();scrollTo(0,0);
