@@ -42,7 +42,7 @@ select,input[type=date]{font:16px Inter;padding:8px;border-radius:8px;border:1px
 .rec details{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .rec summary{cursor:pointer;font-weight:600}
 .q{border-top:1px solid var(--line);padding:16px 0}
-.q .qimg{max-width:560px;width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;display:block;margin:8px 0}
+.q .qimg{max-width:560px;width:100%;max-height:440px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:#fff;display:block;margin:8px 0}
 .src{font-size:13px;color:var(--mute)}
 .opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:44px}
 .opt.sel{border-color:var(--g);border-style:dashed}
@@ -117,28 +117,35 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const base=n=>n.replace(/\(.*?\)/g,'').trim().toLowerCase();
 const same=(a,b)=>{a=base(a);b=base(b);return a.includes(b)||b.includes(a)};
 const known=()=>new Set(ls.get('known',[]));
-function mcq(c){
-  const pool=D.cards.filter(x=>x.m===c.m&&!same(x.n,c.n));
-  const pri=shuffle(pool.filter(x=>x.g===c.g&&x.p===c.p)).concat(shuffle(pool.filter(x=>x.g===c.g&&x.p!==c.p)),shuffle(pool.filter(x=>x.g!==c.g)));
-  const ds=[];for(const x of pri){if(ds.every(d=>!same(d.n,x.n)))ds.push(x);if(ds.length===4)break}
-  const opts=shuffle([c,...ds]);return {c,opts,key:'ABCDE'[opts.indexOf(c)]};
-}
 const noun=g=>({o:'Otot',s:'Saraf',p:'Pembuluh darah',t:'Struktur'})[g];
-function qcard(q,i,reveal){
-  return `<div class="q" id="q${i}"><div class="src">${i+1}. ${esc(D.sessions[q.c.m-1].code)} · ${esc(D.sessions[q.c.m-1].t)}</div>
-  <img class="qimg" loading="lazy" src="img/${q.c.id}.jpg" alt="Gambar soal ${i+1}">
-  <p><b>${noun(q.c.g)} yang ditunjuk panah merah adalah…</b></p>
-  ${q.opts.map((o,k)=>`<button class="opt" data-q="${i}" data-l="${'ABCDE'[k]}">${'ABCDE'[k]}. ${esc(o.n)}</button>`).join('')}
-  <div class="ans" hidden><div class="exp"><p><b>Kunci: ${q.key}. ${esc(q.c.n)}</b> <span class="src">(${esc(q.c.i)})</span></p>
-  <p>✅ ${esc(q.c.f)}</p>
-  ${q.opts.filter(o=>o!==q.c).map(o=>`<p>✖️ <b>${esc(o.n)}</b>: ${esc(o.f.split(/;\s|:\s/)[0])}</p>`).join('')}
-  <p class="kl"><b>Korelasi klinis:</b> ${esc(q.c.k)}</p><p class="src">Sumber: ${esc(q.c.s)} · kunci sesuai label modul</p></div></div></div>`;
+const norm=t=>String(t||'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/\b(m|mm|n|nn|a|aa|v|vv|r|lig|os)\./g,'$1 ').replace(/[^a-z0-9 ]/g,' ').replace(/\b(dextra|dexter|dextrum|dextri|sinistra|sinister|sinistrum|sinistri|kanan|kiri)\b/g,' ').replace(/\s+/g,' ').trim();
+const sideOf=t=>/(dext|kanan)/i.test(t)?'dextra':/(sinist|kiri)/i.test(t)?'sinistra':'';
+const full=c=>c.n+(c.sd?' '+c.sd:'');
+function mcq(c){return {c}}
+function qcard(q,i){
+  const c=q.c;
+  return `<div class="q" id="q${i}"><div class="src">${i+1}. ${esc(D.sessions[c.m-1].code)} · ${esc(D.sessions[c.m-1].t)}</div>
+  <img class="qimg" loading="lazy" src="img/${c.id}.jpg" alt="Gambar soal ${i+1}">
+  <p><b>Sebutkan nama struktur yang ditunjuk panah merah.</b><br><span class="src">Tulis nama Latin; sertakan sisi (dextra/sinistra) bila strukturnya berpasangan.</span></p>
+  <div class="row"><input type="text" class="isi" data-q="${i}" placeholder="Jawaban…" style="flex:1;min-width:220px;font:16px Inter;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px"><button class="b cek" data-q="${i}">Cek</button></div>
+  <div class="ans" hidden><div class="exp"><p class="verdict"></p><p><b>Jawaban: ${esc(full(c))}</b>${c.u?' <span class="pill">sisi kurang pasti</span>':''} <span class="src">(${esc(c.i)}${c.ne?' · Netter: '+esc(c.ne):''})</span></p>
+  <p>✅ ${esc(c.f)}</p>
+  <p class="kl"><b>Korelasi klinis:</b> ${esc(c.k)}</p><p class="src">Sumber: ${esc(c.s)} · kunci sesuai label modul</p>
+  <div class="row self" hidden><span class="src">Nilai sendiri:</span><button class="b o ok1">✅ Benar</button><button class="b o no1">✖️ Salah</button></div></div></div></div>`;
 }
 function bindQ(list,root,onScore,deferred){
-  root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const q=list[b.dataset.q];const box=b.closest('.q');
-    if(deferred){if(box.dataset.done)return;box.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');q.pick=b.dataset.l;onScore&&onScore();return}
-    if(box.dataset.done)return;box.dataset.done=1;
-    box.querySelectorAll('.opt').forEach(o=>{if(o.dataset.l===q.key)o.classList.add('ok')});if(b.dataset.l!==q.key)b.classList.add('no');box.querySelector('.ans').hidden=false;onScore&&onScore(b.dataset.l===q.key)});
+  const judge=(q,val)=>{const a=norm(q.c.n),v=norm(val);if(!v)return false;const nameOk=v===a||(a.length>6&&(v.includes(a)||a.includes(v)&&v.length>=a.length*0.8));const sideOk=!q.c.sd||sideOf(val)===q.c.sd;return nameOk&&sideOk};
+  root.querySelectorAll('.isi').forEach(inp=>{const q=list[inp.dataset.q];inp.oninput=()=>{q.val=inp.value;deferred&&onScore&&onScore()};inp.onkeydown=e=>{if(e.key==='Enter'&&!deferred)root.querySelector(`.cek[data-q="${inp.dataset.q}"]`).click()}});
+  root.querySelectorAll('.cek').forEach(b=>{if(deferred){b.remove();return}b.onclick=()=>{const q=list[b.dataset.q];const box=b.closest('.q');if(box.dataset.done)return;box.dataset.done=1;reveal(q,box,judge(q,q.val),onScore)}});
+  return (q,box)=>reveal(q,box,judge(q,q.val),null);
+}
+function reveal(q,box,ok,onScore){
+  q.ok=ok;box.querySelector('.ans').hidden=false;const v=box.querySelector('.verdict');
+  const put=r=>{q.ok=r;v.innerHTML=r?'<b style="color:var(--g)">✅ Benar</b>':'<b style="color:var(--red)">✖️ Belum tepat</b> — bandingkan dengan kunci di bawah.'};put(ok);
+  const sf=box.querySelector('.self');sf.hidden=false;let counted=false;
+  if(onScore){onScore(ok,0)}
+  sf.querySelector('.ok1').onclick=()=>{if(q.ok!==true){put(true);onScore&&onScore(true,1)}};
+  sf.querySelector('.no1').onclick=()=>{if(q.ok!==false){put(false);onScore&&onScore(false,-1)}};
 }
 function zoom(root){root.querySelectorAll('.figs img').forEach(im=>im.onclick=()=>{const d=document.createElement('div');d.className='lb';d.innerHTML=`<img src="${im.src}" alt="">`;d.onclick=()=>d.remove();document.body.appendChild(d)})}
 function home(){
@@ -181,10 +188,10 @@ function sess(s){
   <div class="figs">${s.img.map(x=>`<img loading="lazy" src="${esc(x)}" alt="Halaman modul ${s.code}">`).join('')}</div><p class="src">Ketuk gambar untuk memperbesar.</p></div>
   <div class="card rec"><h3>Tes diri (active recall)</h3><p class="src">Jawab dalam kepala dulu, baru buka.</p>${s.r.map(([q,a])=>`<details><summary>${esc(q)}</summary>${esc(a)}</details>`).join('')}</div>
   <div class="card"><h3>Flashcard ${s.code}</h3><p>${pool.length} kartu bergambar dengan panah merah.</p><a class="b" href="#fc-${s.id}">🃏 Buka flashcard ${s.code}</a></div>
-  <div class="card"><h3>Post-test</h3><p class="src">${Math.min(20,pool.length)} soal acak dari ${pool.length} struktur ${s.code}.</p><div class="row"><button class="b" id="acak">Acak ulang</button><span class="score" id="sc"></span></div><div id="pt"></div></div>${turtle()}`;
+  <div class="card"><h3>Post-test</h3><p class="src">${Math.min(20,pool.length)} soal isian acak dari ${pool.length} struktur ${s.code}. Ketik jawaban, tekan Cek. Kalau ejaan sedikit beda tapi kamu yakin benar, pakai tombol nilai sendiri.</p><div class="row"><button class="b" id="acak">Acak ulang</button><span class="score" id="sc"></span></div><div id="pt"></div></div>${turtle()}`;
   tim();zoom(app);
   const go=()=>{const list=shuffle(pool).slice(0,20).map(mcq);let ok=0,n=0;const pt=document.getElementById('pt');pt.innerHTML=list.map((q,i)=>qcard(q,i)).join('');document.getElementById('sc').textContent='';
-    bindQ(list,pt,r=>{n++;ok+=r;document.getElementById('sc').textContent=`${ok}/${n}`+(n===list.length?` · ${Math.round(ok/n*100)}%`:'')})};
+    bindQ(list,pt,(r,adj)=>{if(!adj)n++;ok+=adj?adj:(r?1:0);document.getElementById('sc').textContent=`${ok}/${n}`+(n===list.length?` · ${Math.round(ok/n*100)}%`:'')})};
   document.getElementById('acak').onclick=go;go();scrollTo(0,0);
 }
 function flash(m){
@@ -219,16 +226,18 @@ function flash(m){
 }
 function sim(){
   app.innerHTML=`<p><a href="#">← Beranda</a></p><h2>Simulasi 50 soal</h2>
-  <div class="card"><p>Satu paket = <b>50 soal acak</b> dari semua modul (Pr1–Pr16), <b>waktu 50 menit</b> (±1 menit/soal, seperti stase OSPE). Pilih jawaban, kunci & pembahasan muncul setelah kamu menekan <b>Selesai</b> atau waktu habis.</p>
+  <div class="card"><p>Satu paket = <b>50 soal acak</b> dari semua modul (Pr1–Pr16), <b>waktu 50 menit</b> (±1 menit/soal, seperti stase OSPE). Soal <b>isian</b>: ketik nama Latin (plus sisi bila berpasangan). Kunci & pembahasan muncul setelah kamu menekan <b>Selesai</b> atau waktu habis; ejaan yang sedikit beda bisa kamu nilai sendiri.</p>
   <div class="row"><button class="b" id="start">▶️ Mulai paket baru</button></div></div><div id="simbox"></div>${turtle()}`;
   document.getElementById('start').onclick=()=>{
     const list=shuffle(D.cards).slice(0,50).map(mcq);let left=50*60,done=false;
     const box=document.getElementById('simbox');
     box.innerHTML=`<div class="simbar"><span class="clock" id="sclk">50:00</span><span id="ans">0/50 terjawab</span><button class="b" id="fin">Selesai & lihat skor</button></div><div id="sq">${list.map((q,i)=>qcard(q,i)).join('')}</div><div class="row"><button class="b" id="fin2">Selesai & lihat skor</button></div>`;
     const sq=document.getElementById('sq');
-    bindQ(list,sq,()=>{document.getElementById('ans').textContent=`${list.filter(q=>q.pick).length}/50 terjawab`},true);
+    const rev=bindQ(list,sq,()=>{document.getElementById('ans').textContent=`${list.filter(q=>(q.val||'').trim()).length}/50 terjawab`},true);
     const finish=()=>{if(done)return;done=true;clearInterval(simT);let ok=0;
-      list.forEach((q,i)=>{const b=document.getElementById('q'+i);b.dataset.done=1;b.querySelectorAll('.opt').forEach(o=>{o.classList.remove('sel');if(o.dataset.l===q.key)o.classList.add('ok');else if(o.dataset.l===q.pick)o.classList.add('no')});b.querySelector('.ans').hidden=false;if(q.pick===q.key)ok++});
+      list.forEach((q,i)=>{const b=document.getElementById('q'+i);b.dataset.done=1;b.querySelector('.isi').disabled=true;rev(q,b)});
+      const score=()=>list.filter(q=>q.ok).length;ok=score();
+      sq.addEventListener('click',e=>{if(e.target.closest('.self')){setTimeout(()=>{const k=score();const el=document.querySelector('.simbar .score');if(el)el.textContent=`Skor ${k}/50 · ${Math.round(k/50*100)}%`},0)}});
       const sc=Math.round(ok/50*100);const hist=ls.get('simHist',[]);hist.push({d:new Date().toLocaleString('id-ID'),s:ok});ls.set('simHist',hist.slice(-10));
       document.querySelector('.simbar').innerHTML=`<span class="score" style="color:#7ee2a8">Skor ${ok}/50 · ${sc}%</span><span>${sc>=80?'Mantap! Pertahankan.':sc>=60?'Lumayan, ulang kartu yang salah.':'Tenang, kura-kura juga pernah tertinggal. Ulang per modul dulu.'}</span><a class="b o" style="color:#fff" href="#sim" onclick="setTimeout(()=>location.reload(),0)">Paket baru</a>`;
       scrollTo(0,0)};
