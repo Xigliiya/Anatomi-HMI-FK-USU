@@ -70,6 +70,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 .simbar{position:sticky;top:0;z-index:5;background:var(--k);color:#fff;border-radius:0 0 14px 14px;padding:10px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .simbar .clock{font-size:34px}
 .lb{position:fixed;inset:0;background:#000d;z-index:20;display:grid;place-items:center;padding:10px}.lb img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+.warn{border:1.5px solid var(--amb);border-left:6px solid var(--amb);background:light-dark(#fff8e6,#2b2410);border-radius:12px;padding:12px 16px;margin:12px 0}.warn ol{margin:.3em 0 0;padding-left:1.3em}.warn li{margin:.2em 0}
 footer{font-size:13px;color:var(--mute);text-align:center;padding:20px}
 @media(max-width:600px){header.flag{grid-template-columns:1fr;text-align:center;background:linear-gradient(180deg,var(--g) 0 55%,var(--k) 55%)}header.flag img{margin:auto;height:80px}.timer{grid-template-columns:1fr;text-align:center}.fc .in{min-height:470px}.fc .face img{height:320px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -196,7 +197,7 @@ function flash(m){
   const build=()=>{deck=shuffle(all().filter(c=>!hide||!kn.has(c.id)));i=0};
   build();
   app.innerHTML=`<p><a href="#">← Beranda</a></p><h2>Flashcard ${m==='all'?'semua bagian':D.sessions[m-1].code+' · '+esc(D.sessions[m-1].t)}</h2>
-  <div class="card"><div class="row"><label for="flt"><b>Filter</b></label><select id="flt"><option value="all">Semua bagian (${D.cards.length})</option>${D.sessions.map(s=>`<option value="${s.id}" ${+m===s.id?'selected':''}>${s.code} · ${esc(s.t)} (${D.cards.filter(c=>c.m===s.id).length})</option>`).join('')}</select>
+  <div class="warn" role="note"><b>⚠️ Perhatian</b><ol><li>Flashcard ini <b>bukan acuan utama</b>. Tetap belajar dari <b>textbook</b>.</li><li>Penamaan struktur di setiap sumber bisa berbeda. Baca lagi textbook atau lihat <b>Anatomy 3D</b> untuk memastikan.</li></ol></div><div class="card"><div class="row"><label for="flt"><b>Filter</b></label><select id="flt"><option value="all">Semua bagian (${D.cards.length})</option>${D.sessions.map(s=>`<option value="${s.id}" ${+m===s.id?'selected':''}>${s.code} · ${esc(s.t)} (${D.cards.filter(c=>c.m===s.id).length})</option>`).join('')}</select>
   <button class="b o" id="mix">🔀 Acak ulang</button><label class="row" style="gap:6px"><input type="checkbox" id="hk" ${hide?'checked':''}> Sembunyikan yang sudah hafal</label></div>
   <p class="src" id="prog"></p><div class="pbar"><i id="pbx"></i></div></div>
   <div id="fcbox"></div>${turtle()}`;
